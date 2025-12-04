@@ -1,0 +1,27 @@
+1. The code that handles the path storage based on the given URI is defined in res/xml/file_provider_paths.xml and used in FileHelper/ProviderFileManager.
+
+Code from file_provider_paths.xml:
+<paths>
+    <external-path
+        name="photos"
+        path="Android/data/com.example.lab_week_11_b/files/Pictures" />
+    <external-path
+        name="videos"
+        path="Android/data/com.example.lab_week_11_b/files/Movies" />
+</paths>
+
+2. Penjelasan atribut di FileInfo.kt:
+   - Atribut pertama (uri): Merujuk pada content URI yang dihasilkan oleh FileProvider. Ini berfungsi sebagai alamat akses sementara yang aman, memungkinkan aplikasi lain (seperti Kamera) untuk menyimpan hasil foto ke dalam file privat aplikasi kita tanpa perlu mengetahui lokasi penyimpanan aslinya secara langsung.
+   - Atribut keempat (relativePath): Merujuk pada jalur folder tempat file media akan diorganisir di dalam penyimpanan bersama (Shared Storage/MediaStore), misalnya folder "Pictures/" atau "Movies/". Atribut ini secara spesifik digunakan untuk kompatibilitas Android 10 (API 29) ke atas.
+
+3. Urutan kronologis dari pengambilan foto hingga tersimpan di MediaStore:
+   a. Pengguna menekan tombol "Photo".
+   b. MainActivity memeriksa izin penyimpanan (Storage Permission).
+   c. Fungsi openImageCapture() dipanggil.
+   d. ProviderFileManager.generatePhotoUri() membuat objek File fisik di penyimpanan eksternal aplikasi dan menghasilkan URI FileProvider untuk file tersebut.
+   e. Launcher Kamera (takePictureLauncher) dijalankan dengan membawa URI tersebut.
+   f. Pengguna memotret; aplikasi Kamera menyimpan gambar ke URI yang diberikan dan mengembalikan hasil sukses.
+   g. Fungsi insertImageToStore() dipanggil di MainActivity.
+   h. MediaContentHelper membuat metadata yang diperlukan (ContentValues) seperti nama file dan tipe MIME.
+   i. ProviderFileManager.insertToStore() memanggil ContentResolver untuk membuat entri baru di database MediaStore.
+   j. Terakhir, stream data dari file sementara (melalui URI FileProvider) disalin ke dalam stream output entri MediaStore yang baru dibuat, sehingga foto tersimpan permanen di Galeri.
